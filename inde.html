@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría Técnica de Robots - 2.º ESO</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de fuente Inter y JetBrains Mono para detalles técnicos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'flow': 'flow 2s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados suaves y transiciones */
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tab-active {
+            border-bottom: 3px solid #2563eb;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+        .robot-card-active {
+            ring-width: 3px;
+            transform: translateY(-2px);
+        }
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -20;
+            }
+        }
+        .animate-dash {
+            stroke-dasharray: 6, 4;
+            animation: dashFlow 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- BARRA SUPERIOR / CABECERA -->
+    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Icono SVG estilo placa micro:bit / robot -->
+                <div class="bg-blue-600 p-2.5 rounded-xl shadow-inner flex-shrink-0">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="4" y="6" width="16" height="12" rx="3" />
+                        <circle cx="9" cy="12" r="1.5" fill="currentColor" />
+                        <circle cx="15" cy="12" r="1.5" fill="currentColor" />
+                        <path d="M12 2v4M8 2h8M7 18v2M17 18v2" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-blue-400">
+                        <span>Tecnología y Digitalización · 2.º ESO</span>
+                        <span class="hidden sm:inline">•</span>
+                        <span class="hidden sm:inline bg-slate-800 px-2 py-0.5 rounded-md text-slate-300">Proyecto Chromebook</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                        Auditoría técnica: ¿Cómo funciona un robot por dentro?
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Etiquetas de modalidad -->
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                <span class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span>👥</span> <strong>En parejas</strong>
+                </span>
+                <span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                    <span>📊</span> <strong>1 Diapositiva Google</strong>
+                </span>
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <nav class="bg-white text-slate-600 border-b border-slate-200 shadow-sm overflow-x-auto">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex space-x-2 sm:space-x-6 whitespace-nowrap">
+                <button onclick="switchTab('mision')" id="btn-mision" class="tab-btn tab-active py-3.5 px-3 text-sm sm:text-base transition-colors hover:text-blue-600 flex items-center gap-2">
+                    <span>🎯</span> 1. La Misión y el Ciclo
+                </button>
+                <button onclick="switchTab('robots')" id="btn-robots" class="tab-btn py-3.5 px-3 text-sm sm:text-base font-medium transition-colors hover:text-blue-600 flex items-center gap-2">
+                    <span>🤖</span> 2. Elige tu Robot
+                </button>
+                <button onclick="switchTab('checklist')" id="btn-checklist" class="tab-btn py-3.5 px-3 text-sm sm:text-base font-medium transition-colors hover:text-blue-600 flex items-center gap-2">
+                    <span>✅</span> 3. Checklist y Diseño
+                </button>
+                <button onclick="switchTab('rubrica')" id="btn-rubrica" class="tab-btn py-3.5 px-3 text-sm sm:text-base font-medium transition-colors hover:text-blue-600 flex items-center gap-2">
+                    <span>🏆</span> 4. Rúbrica y Autoevaluación
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: LA MISIÓN Y EL CICLO DE UN ROBOT               -->
+        <!-- ========================================================= -->
+        <section id="tab-mision" class="tab-content space-y-8">
+            <!-- Introducción conectada con el taller -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-3xl">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                            Del taller al mundo real
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                            ¿Qué tienen en común nuestra placa micro:bit + Wukong y un rover de la NASA?
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                            Aunque parezcan muy distintos, <strong>todos los robots del mundo</strong> funcionan siguiendo exactamente la misma arquitectura de tres bloques. Vuestro reto es investigar un robot real y crear una <strong>infografía técnica en 1 sola diapositiva</strong> desmontando sus piezas clave.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 flex-shrink-0 lg:w-72">
+                        <div class="text-xs font-mono font-bold text-slate-400 uppercase mb-2">Tu herramienta hoy</div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-xl bg-amber-400 text-white flex items-center justify-center font-bold text-xl shadow-sm">
+                                📊
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-800">Presentaciones de Google</div>
+                                <div class="text-xs text-slate-500">Formato horizontal (16:9)</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-2">
+                            <strong>¡Ojo!</strong> Todo debe caber en <strong>una única diapositiva</strong> limpia y visual.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DIAGRAMA INTERACTIVO DEL CICLO BÁSICO -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
+                        Código de colores obligatorio del proyecto
+                    </h3>
+                    <p class="text-sm sm:text-base text-slate-500 mt-1">
+                        Pulsa sobre cada bloque del diagrama para ver qué significa y su equivalente en nuestro kit de clase.
+                    </p>
+                </div>
+
+                <!-- Bloques interactivos -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 items-stretch relative">
+                    <!-- BLOQUE 1: SENSORES (AZUL) -->
+                    <button onclick="selectCycleNode('sensor')" id="node-sensor" class="text-left group bg-blue-50 hover:bg-blue-100/80 border-2 border-blue-500 rounded-2xl p-5 transition-all shadow-sm focus:outline-none ring-4 ring-blue-500/20">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">1. Percibe</span>
+                            <span class="text-2xl">👁️</span>
+                        </div>
+                        <h4 class="text-xl font-extrabold text-blue-950 mb-1">SENSORES</h4>
+                        <p class="text-sm text-blue-900/80 mb-3">
+                            Recogen información física del entorno y la convierten en datos eléctricos.
+                        </p>
+                        <div class="text-xs font-mono bg-white/80 text-blue-800 px-3 py-2 rounded-xl border border-blue-200">
+                            Color en tu diapositiva: <strong>AZUL</strong>
+                        </div>
+                    </button>
+
+                    <!-- BLOQUE 2: CONTROLADOR (MORADO) -->
+                    <button onclick="selectCycleNode('controlador')" id="node-controlador" class="text-left group bg-purple-50 hover:bg-purple-100/80 border-2 border-purple-400 rounded-2xl p-5 transition-all shadow-sm focus:outline-none">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">2. Decide</span>
+                            <span class="text-2xl">🧠</span>
+                        </div>
+                        <h4 class="text-xl font-extrabold text-purple-950 mb-1">CONTROLADOR</h4>
+                        <p class="text-sm text-purple-900/80 mb-3">
+                            El «cerebro» que procesa los datos de los sensores y ejecuta el programa.
+                        </p>
+                        <div class="text-xs font-mono bg-white/80 text-purple-800 px-3 py-2 rounded-xl border border-purple-200">
+                            Color en tu diapositiva: <strong>MORADO</strong>
+                        </div>
+                    </button>
+
+                    <!-- BLOQUE 3: ACTUADORES (NARANJA) -->
+                    <button onclick="selectCycleNode('actuador')" id="node-actuador" class="text-left group bg-orange-50 hover:bg-orange-100/80 border-2 border-orange-400 rounded-2xl p-5 transition-all shadow-sm focus:outline-none">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-orange-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">3. Actúa</span>
+                            <span class="text-2xl">🦾</span>
+                        </div>
+                        <h4 class="text-xl font-extrabold text-orange-950 mb-1">ACTUADORES</h4>
+                        <p class="text-sm text-orange-900/80 mb-3">
+                            Ejecutan las órdenes del controlador produciendo movimiento, luz o sonido.
+                        </p>
+                        <div class="text-xs font-mono bg-white/80 text-orange-800 px-3 py-2 rounded-xl border border-orange-200">
+                            Color en tu diapositiva: <strong>NARANJA</strong>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Panel dinámico de ejemplo con micro:bit -->
+                <div id="cycle-detail-box" class="mt-6 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-mono uppercase tracking-wider text-blue-400 mb-1" id="detail-badge">
+                                Equivalencia en el taller · Bloque Sensores
+                            </div>
+                            <h5 class="text-lg font-bold" id="detail-title">
+                                En nuestro kit de clase (micro:bit + Wukong):
+                            </h5>
+                            <p class="text-slate-300 text-sm sm:text-base mt-1" id="detail-desc">
+                                Son el <strong>sensor de ultrasonidos</strong> (mide distancia a un obstáculo), el <strong>acelerómetro</strong> integrado (detecta inclinación o sacudidas), el sensor de luz o los botones A y B.
+                            </p>
+                        </div>
+                        <div class="bg-slate-800 border border-slate-700 px-4 py-3 rounded-xl text-xs font-mono text-slate-300 flex-shrink-0" id="detail-code">
+                            Entrada (Input) → Dato numérico
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="switchTab('robots')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-colors flex items-center gap-2">
+                        <span>Siguiente: Elegir robot a investigar</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: SELECTOR INTERACTIVO DE LOS 4 ROBOTS           -->
+        <!-- ========================================================= -->
+        <section id="tab-robots" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-900">Elige vuestro robot para auditar</h2>
+                <p class="text-slate-600 mt-1">
+                    En pareja, seleccionad <strong>uno de estos 4 robots reales</strong>. Haz clic sobre cada tarjeta para descubrir su misión y obtener pistas clave de búsqueda sin que os demos todo resuelto.
+                </p>
+
+                <!-- Grid de 4 tarjetas seleccionables -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                    <!-- Opción A -->
+                    <button onclick="selectRobot('A')" id="card-robot-A" class="robot-card text-left p-5 rounded-2xl border-2 border-blue-600 bg-blue-50/40 transition-all hover:shadow-md focus:outline-none">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="bg-slate-900 text-white text-xs font-mono font-bold px-2.5 py-1 rounded-lg">OPCIÓN A</span>
+                            <span class="text-3xl">🚀</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Rover Perseverance</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">NASA · Exploración Espacial</p>
+                        <p class="text-sm text-slate-600 mt-3 line-clamp-2">
+                            Vehículo autónomo que recorre Marte analizando rocas y buscando signos de vida antigua.
+                        </p>
+                    </button>
+
+                    <!-- Opción B -->
+                    <button onclick="selectRobot('B')" id="card-robot-B" class="robot-card text-left p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all hover:border-slate-300 hover:shadow-md focus:outline-none">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="bg-slate-200 text-slate-800 text-xs font-mono font-bold px-2.5 py-1 rounded-lg">OPCIÓN B</span>
+                            <span class="text-3xl">🏥</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Sistema Da Vinci</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Medicina · Cirugía Robótica</p>
+                        <p class="text-sm text-slate-600 mt-3 line-clamp-2">
+                            Robot teleoperado que permite operar con precisión milimétrica sin que tiemble el pulso humano.
+                        </p>
+                    </button>
+
+                    <!-- Opción C -->
+                    <button onclick="selectRobot('C')" id="card-robot-C" class="robot-card text-left p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all hover:border-slate-300 hover:shadow-md focus:outline-none">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="bg-slate-200 text-slate-800 text-xs font-mono font-bold px-2.5 py-1 rounded-lg">OPCIÓN C</span>
+                            <span class="text-3xl">🚁</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Dron de Rescate</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">DJI Matrice · Emergencias</p>
+                        <p class="text-sm text-slate-600 mt-3 line-clamp-2">
+                            Aeronave no tripulada equipada para localizar personas perdidas en montaña o catástrofes.
+                        </p>
+                    </button>
+
+                    <!-- Opción D -->
+                    <button onclick="selectRobot('D')" id="card-robot-D" class="robot-card text-left p-5 rounded-2xl border-2 border-slate-200 bg-white transition-all hover:border-slate-300 hover:shadow-md focus:outline-none">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="bg-slate-200 text-slate-800 text-xs font-mono font-bold px-2.5 py-1 rounded-lg">OPCIÓN D</span>
+                            <span class="text-3xl">📦</span>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Amazon Proteus / Kiva</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">Industria · Logística Autónoma</p>
+                        <p class="text-sm text-slate-600 mt-3 line-clamp-2">
+                            Robot móvil que transporta estanterías pesadas en almacenes esquivando personas y obstáculos.
+                        </p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL DE DETALLES Y PISTAS DEL ROBOT SELECCIONADO -->
+            <div id="robot-dossier" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div class="flex items-center gap-4">
+                        <div id="dossier-icon" class="w-16 h-16 rounded-2xl bg-blue-100 text-4xl flex items-center justify-center flex-shrink-0">
+                            🚀
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="dossier-tag" class="bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-md">OPCIÓN A</span>
+                                <span id="dossier-env" class="text-xs font-mono text-slate-500">Entorno: Superficie de Marte (Cráter Jezero)</span>
+                            </div>
+                            <h3 id="dossier-title" class="text-2xl font-extrabold text-slate-900 mt-1">
+                                Rover Marciano NASA Perseverance
+                            </h3>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900 max-w-xs">
+                        <strong>💡 Consejo de búsqueda:</strong> Busca en Google Imágenes <em>"<span id="dossier-search-term">NASA Perseverance rover labeled diagram</span>"</em> para encontrar una foto limpia para el centro de tu diapositiva.
+                    </div>
+                </div>
+
+                <!-- Pistas de investigación organizadas por los 3 colores -->
+                <div class="mt-6">
+                    <h4 class="text-sm font-mono font-bold uppercase tracking-wider text-slate-400 mb-4">
+                        Pistas orientativas para vuestra investigación (¡no copiéis, explicadlo con vuestras palabras!)
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Pista Sensores -->
+                        <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4">
+                            <div class="font-bold text-blue-900 flex items-center gap-2 mb-2">
+                                <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                                <span>Pistas de Sensores (Azul)</span>
+                            </div>
+                            <p id="dossier-hint-sensor" class="text-sm text-blue-950/80 leading-relaxed">
+                                Investiga sus cámaras de navegación (Navcam / Hazcam), su láser analizador de rocas (SuperCam) y su estación meteorológica (MEDA, fabricada en España).
+                            </p>
+                        </div>
+
+                        <!-- Pista Controlador -->
+                        <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-4">
+                            <div class="font-bold text-purple-900 flex items-center gap-2 mb-2">
+                                <span class="w-3 h-3 rounded-full bg-purple-600"></span>
+                                <span>Pistas de Controlador (Morado)</span>
+                            </div>
+                            <p id="dossier-hint-controller" class="text-sm text-purple-950/80 leading-relaxed">
+                                Lleva un ordenador resistente a la radiación espacial (RAD750). Piensa: ¿qué decide solo si encuentra una piedra grande delante mientras conduce?
+                            </p>
+                        </div>
+
+                        <!-- Pista Actuadores -->
+                        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4">
+                            <div class="font-bold text-orange-900 flex items-center gap-2 mb-2">
+                                <span class="w-3 h-3 rounded-full bg-orange-600"></span>
+                                <span>Pistas de Actuadores (Naranja)</span>
+                            </div>
+                            <p id="dossier-hint-actuator" class="text-sm text-orange-950/80 leading-relaxed">
+                                Fíjate en sus 6 ruedas de aluminio con motores independientes, su brazo robótico articulado de 2 metros y el taladro percutor para extraer muestras.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="switchTab('checklist')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-colors flex items-center gap-2">
+                        <span>Siguiente: Ver qué debe llevar la diapositiva</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 3: CHECKLIST INTERACTIVA Y REGLAS DE DISEÑO       -->
+        <!-- ========================================================= -->
+        <section id="tab-checklist" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- COLUMNA IZQUIERDA (2/3): CHECKLIST INTERACTIVA -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Lista de verificación de la diapositiva</h2>
+                            <p class="text-sm text-slate-500">Marca cada requisito conforme lo añadáis a vuestra Presentación de Google.</p>
+                        </div>
+                        <div class="bg-slate-100 px-3 py-1.5 rounded-xl text-sm font-bold text-slate-700 self-start">
+                            Completado: <span id="checklist-counter" class="text-blue-600">0 / 5</span>
+                        </div>
+                    </div>
+
+                    <!-- Barra de progreso -->
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden my-4">
+                        <div id="checklist-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Ítems interactivos -->
+                    <div class="space-y-3 mt-4">
+                        <!-- Item 1 -->
+                        <label class="flex items-start gap-3.5 p-4 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                            <input type="checkbox" onchange="updateChecklist()" class="chk-item mt-1 w-5 h-5 rounded text-blue-600 focus:ring-blue-500">
+                            <div>
+                                <div class="font-bold text-slate-900">1. Ficha de identidad del robot</div>
+                                <p class="text-sm text-slate-600 mt-0.5">
+                                    Incluye el <strong>nombre oficial</strong> del robot, su <strong>misión principal</strong> (para qué sirve) y el <strong>entorno</strong> donde trabaja.
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Item 2 -->
+                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-l-4 border-l-blue-600 border border-slate-200 hover:bg-blue-50/30 cursor-pointer transition-colors">
+                            <input type="checkbox" onchange="updateChecklist()" class="chk-item mt-1 w-5 h-5 rounded text-blue-600 focus:ring-blue-500">
+                            <div>
+                                <div class="font-bold text-blue-950 flex items-center gap-2">
+                                    <span>2. Sensores (Etiquetas en AZUL)</span>
+                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md">Mínimo 3</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-0.5">
+                                    Señala con flechas al menos <strong>3 sensores reales</strong> y explica brevemente <strong>qué dato físico recoge</strong> cada uno (distancia, temperatura, imagen, presión...).
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Item 3 -->
+                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-l-4 border-l-purple-600 border border-slate-200 hover:bg-purple-50/30 cursor-pointer transition-colors">
+                            <input type="checkbox" onchange="updateChecklist()" class="chk-item mt-1 w-5 h-5 rounded text-purple-600 focus:ring-purple-500">
+                            <div>
+                                <div class="font-bold text-purple-950 flex items-center gap-2">
+                                    <span>3. Controlador y lógica (Etiquetas en MORADO)</span>
+                                    <span class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-md">2 reglas lógicas</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-0.5">
+                                    Indica cuál es su «cerebro» y escribe <strong>2 reglas condicionales</strong> con esta estructura exacta:
+                                </p>
+                                <div class="mt-2 bg-purple-100/70 text-purple-950 font-mono text-xs px-3 py-2 rounded-lg">
+                                    «SI el sensor detecta [X], ENTONCES el controlador ordena [Y]»
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Item 4 -->
+                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-l-4 border-l-orange-600 border border-slate-200 hover:bg-orange-50/30 cursor-pointer transition-colors">
+                            <input type="checkbox" onchange="updateChecklist()" class="chk-item mt-1 w-5 h-5 rounded text-orange-600 focus:ring-orange-500">
+                            <div>
+                                <div class="font-bold text-orange-950 flex items-center gap-2">
+                                    <span>4. Actuadores (Etiquetas en NARANJA)</span>
+                                    <span class="text-xs bg-orange-100 text-orange-800 px-2 py-0.5 rounded-md">Mínimo 3</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-0.5">
+                                    Señala al menos <strong>3 actuadores reales</strong> y detalla qué movimiento o efecto físico produce cada uno (girar ruedas, mover pinza, encender láser...).
+                                </p>
+                            </div>
+                        </label>
+
+                        <!-- Item 5 -->
+                        <label class="flex items-start gap-3.5 p-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer transition-colors">
+                            <input type="checkbox" onchange="updateChecklist()" class="chk-item mt-1 w-5 h-5 rounded text-blue-600 focus:ring-blue-500">
+                            <div>
+                                <div class="font-bold text-slate-900 flex items-center gap-2">
+                                    <span>5. Recuadro «En nuestra micro:bit sería...»</span>
+                                    <span class="text-xs bg-slate-800 text-white px-2 py-0.5 rounded-md">Abajo a la derecha</span>
+                                </div>
+                                <p class="text-sm text-slate-600 mt-0.5">
+                                    Compara una pieza de vuestro robot con un componente de nuestro kit de aula: <strong>sensor de ultrasonidos, acelerómetro, servomotor, motor CC o matriz de LEDs</strong>.
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA (1/3): REGLAS DE ORO Y BOCETO VISUAL -->
+                <div class="space-y-6">
+                    <!-- Reglas de oro -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                            <span>📐</span> Reglas de oro del diseño
+                        </h3>
+                        <ul class="space-y-3 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-amber-400 font-bold">1.</span>
+                                <span><strong>Imagen central limpia:</strong> Coloca una buena foto del robot sin fondo recargado en el centro de la diapositiva.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-amber-400 font-bold">2.</span>
+                                <span><strong>Máximo 2 líneas por etiqueta:</strong> Prohibido copiar párrafos de Wikipedia. Redactad frases cortas con vuestras palabras.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-amber-400 font-bold">3.</span>
+                                <span><strong>Respeta los colores:</strong> Azul para sensores, Morado para controlador y Naranja para actuadores.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-amber-400 font-bold">4.</span>
+                                <span><strong>Flechas precisas:</strong> Cada flecha debe apuntar exactamente a la parte del robot que explica.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Mini esquema visual de cómo distribuir la diapositiva -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="text-xs font-mono font-bold uppercase text-slate-400 mb-3">
+                            Esquema recomendado (16:9)
+                        </div>
+                        <div class="aspect-video bg-slate-100 rounded-xl border-2 border-slate-300 p-3 flex flex-col justify-between text-[10px] font-mono">
+                            <div class="flex justify-between items-start">
+                                <span class="bg-slate-800 text-white px-2 py-0.5 rounded">Ficha de identidad</span>
+                                <span class="bg-purple-600 text-white px-2 py-0.5 rounded">Controlador (Morado)</span>
+                            </div>
+                            <div class="flex items-center justify-between my-1">
+                                <div class="space-y-1">
+                                    <div class="bg-blue-600 text-white px-1.5 py-0.5 rounded">Sensor 1</div>
+                                    <div class="bg-blue-600 text-white px-1.5 py-0.5 rounded">Sensor 2</div>
+                                    <div class="bg-blue-600 text-white px-1.5 py-0.5 rounded">Sensor 3</div>
+                                </div>
+                                <div class="w-16 h-16 rounded-full bg-white border-2 border-dashed border-slate-400 flex items-center justify-center text-slate-500 text-center leading-tight p-1">
+                                    FOTO ROBOT
+                                </div>
+                                <div class="space-y-1 text-right">
+                                    <div class="bg-orange-600 text-white px-1.5 py-0.5 rounded">Actuador 1</div>
+                                    <div class="bg-orange-600 text-white px-1.5 py-0.5 rounded">Actuador 2</div>
+                                    <div class="bg-orange-600 text-white px-1.5 py-0.5 rounded">Actuador 3</div>
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <span class="bg-amber-200 text-amber-950 border border-amber-400 px-2 py-0.5 rounded">En nuestra micro:bit sería...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 4: RÚBRICA Y CALCULADORA DE AUTOEVALUACIÓN        -->
+        <!-- ========================================================= -->
+        <section id="tab-rubrica" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Rúbrica de evaluación y autoevaluación</h2>
+                        <p class="text-slate-600 text-sm sm:text-base mt-1">
+                            Haz clic en la casilla que mejor describa vuestro trabajo en cada fila para calcular vuestra nota estimada sobre 10 puntos antes de entregar.
+                        </p>
+                    </div>
+
+                    <!-- Marcador de nota en tiempo real -->
+                    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl flex items-center gap-4 shadow-md flex-shrink-0">
+                        <div>
+                            <div class="text-xs font-mono uppercase text-slate-400">Nota estimada</div>
+                            <div id="rubric-feedback" class="text-xs text-blue-400 font-medium">Selecciona los 4 criterios</div>
+                        </div>
+                        <div class="text-3xl font-extrabold font-mono text-amber-400">
+                            <span id="total-score">0.00</span><span class="text-base text-slate-400">/10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla interactiva de la rúbrica -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[700px]">
+                        <thead>
+                            <tr class="border-b-2 border-slate-200 text-xs font-mono uppercase text-slate-500">
+                                <th class="py-3 px-4 w-1/5">Criterio</th>
+                                <th class="py-3 px-4 w-1/4 bg-emerald-50/60 text-emerald-900 rounded-tl-xl">Excelente (2,5 pts)</th>
+                                <th class="py-3 px-4 w-1/4 bg-amber-50/60 text-amber-900">Bien (1,75 pts)</th>
+                                <th class="py-3 px-4 w-1/4 bg-rose-50/60 text-rose-900 rounded-tr-xl">En proceso (1 pt)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                            <!-- Criterio 1 -->
+                            <tr>
+                                <td class="py-4 px-4 font-bold text-slate-900 align-top">
+                                    1. Identificación de sensores
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(0, 2.5, this)" class="rubric-cell row-0 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 transition-all">
+                                        Señala <strong>3 sensores reales</strong> y explica con precisión qué dato físico recoge cada uno.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(0, 1.75, this)" class="rubric-cell row-0 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-amber-500 transition-all">
+                                        Señala 2-3 sensores, pero la explicación de qué miden es algo genérica.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(0, 1.0, this)" class="rubric-cell row-0 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-rose-500 transition-all">
+                                        Confunde sensores con actuadores o menciona menos de 2 sensores.
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Criterio 2 -->
+                            <tr>
+                                <td class="py-4 px-4 font-bold text-slate-900 align-top">
+                                    2. Lógica del controlador
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(1, 2.5, this)" class="rubric-cell row-1 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 transition-all">
+                                        Define el sistema de control y formula <strong>2 reglas condicionales (SI... ENTONCES)</strong> coherentes.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(1, 1.75, this)" class="rubric-cell row-1 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-amber-500 transition-all">
+                                        Formula 1 regla condicional correcta o las 2 reglas son muy vagas.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(1, 1.0, this)" class="rubric-cell row-1 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-rose-500 transition-all">
+                                        No explica cómo toma decisiones el robot ni relaciona sensores con acciones.
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Criterio 3 -->
+                            <tr>
+                                <td class="py-4 px-4 font-bold text-slate-900 align-top">
+                                    3. Identificación de actuadores
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(2, 2.5, this)" class="rubric-cell row-2 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 transition-all">
+                                        Señala <strong>3 actuadores reales</strong> y detalla qué movimiento o efecto producen.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(2, 1.75, this)" class="rubric-cell row-2 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-amber-500 transition-all">
+                                        Señala 2 actuadores o explica de forma incompleta su función mecánica.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(2, 1.0, this)" class="rubric-cell row-2 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-rose-500 transition-all">
+                                        Confunde actuadores con piezas estructurales o señala menos de 2.
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Criterio 4 -->
+                            <tr>
+                                <td class="py-4 px-4 font-bold text-slate-900 align-top">
+                                    4. Diseño visual y conexión micro:bit
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(3, 2.5, this)" class="rubric-cell row-3 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 transition-all">
+                                        Esquema limpio en <strong>1 diapositiva</strong> con flechas claras, colores correctos y equivalencia acertada con micro:bit.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(3, 1.75, this)" class="rubric-cell row-3 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-amber-500 transition-all">
+                                        Diapositiva ordenada, pero con exceso de texto o equivalencia con micro:bit poco desarrollada.
+                                    </button>
+                                </td>
+                                <td class="p-2 align-top">
+                                    <button onclick="selectScore(3, 1.0, this)" class="rubric-cell row-3 w-full h-full text-left p-3 rounded-xl border border-slate-200 hover:border-rose-500 transition-all">
+                                        Diapositiva desordenada, difícil de leer o sin conexión con el kit de clase.
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>Departamento de Tecnología y Digitalización · 2.º ESO</span>
+            <span>Proyecto compatible con Google Classroom y Chromebooks</span>
+        </div>
+    </footer>
+
+    <!-- LÓGICA INTERACTIVA EN JAVASCRIPT -->
+    <script>
+        // 1. Navegación entre pestañas
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            // Quitar clase activa de todos los botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('font-medium');
+            });
+
+            // Mostrar pestaña seleccionada
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('font-medium');
+        }
+
+        // 2. Interactividad del diagrama Sensor -> Controlador -> Actuador
+        const cycleData = {
+            sensor: {
+                badge: 'Equivalencia en el taller · Bloque Sensores (Azul)',
+                badgeColor: 'text-blue-400',
+                title: 'En nuestro kit de clase (micro:bit + Wukong):',
+                desc: 'Son el <strong>sensor de ultrasonidos</strong> (mide distancia a un obstáculo), el <strong>acelerómetro</strong> integrado (detecta inclinación o sacudidas), el sensor de luz o los botones A y B.',
+                code: 'Entrada (Input) → Dato numérico',
+                activeId: 'node-sensor',
+                ringClass: 'ring-4 ring-blue-500/30 border-blue-600'
+            },
+            controlador: {
+                badge: 'Equivalencia en el taller · Bloque Controlador (Morado)',
+                badgeColor: 'text-purple-400',
+                title: 'En nuestro kit de clase (micro:bit + Wukong):',
+                desc: 'Es el <strong>microprocesador de la placa BBC micro:bit</strong> ejecutando los bloques condicionales (<em>«si... entonces»</em>) que programamos en MakeCode.',
+                code: 'Proceso → Toma de decisiones',
+                activeId: 'node-controlador',
+                ringClass: 'ring-4 ring-purple-500/30 border-purple-600'
+            },
+            actuador: {
+                badge: 'Equivalencia en el taller · Bloque Actuadores (Naranja)',
+                badgeColor: 'text-orange-400',
+                title: 'En nuestro kit de clase (micro:bit + Wukong):',
+                desc: 'Son los <strong>servomotores (0°–180°)</strong> conectados a los puertos S0–S7 de la placa Wukong, los <strong>motores de corriente continua (M1/M2)</strong>, la matriz de LEDs o el zumbador.',
+                code: 'Salida (Output) → Acción física',
+                activeId: 'node-actuador',
+                ringClass: 'ring-4 ring-orange-500/30 border-orange-600'
+            }
+        };
+
+        function selectCycleNode(type) {
+            const data = cycleData[type];
+            // Resetear anillos de los 3 nodos
+            ['node-sensor', 'node-controlador', 'node-actuador'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('ring-4', 'ring-blue-500/30', 'ring-purple-500/30', 'ring-orange-500/30', 'border-blue-600', 'border-purple-600', 'border-orange-600');
+            });
+
+            // Resaltar nodo activo
+            const activeEl = document.getElementById(data.activeId);
+            data.ringClass.split(' ').forEach(cls => activeEl.classList.add(cls));
+
+            // Actualizar panel inferior
+            const badge = document.getElementById('detail-badge');
+            badge.textContent = data.badge;
+            badge.className = 'text-xs font-mono uppercase tracking-wider mb-1 ' + data.badgeColor;
+            document.getElementById('detail-title').textContent = data.title;
+            document.getElementById('detail-desc').innerHTML = data.desc;
+            document.getElementById('detail-code').textContent = data.code;
+        }
+
+        // 3. Selector de los 4 robots reales
+        const robotsData = {
+            A: {
+                tag: 'OPCIÓN A',
+                icon: '🚀',
+                iconBg: 'bg-blue-100',
+                env: 'Entorno: Superficie de Marte (Cráter Jezero)',
+                title: 'Rover Marciano NASA Perseverance',
+                search: 'NASA Perseverance rover labeled diagram',
+                sensor: 'Investiga sus cámaras de navegación (Navcam / Hazcam), su láser analizador de rocas (SuperCam) y su estación meteorológica (MEDA, fabricada en España).',
+                controller: 'Lleva un ordenador resistente a la radiación espacial (RAD750). Piensa: ¿qué decide solo si encuentra una piedra grande delante mientras conduce?',
+                actuator: 'Fíjate en sus 6 ruedas de aluminio con motores independientes, su brazo robótico articulado de 2 metros y el taladro percutor para extraer muestras.'
+            },
+            B: {
+                tag: 'OPCIÓN B',
+                icon: '🏥',
+                iconBg: 'bg-emerald-100',
+                env: 'Entorno: Quirófano hospitalario (Cirugía mínimamente invasiva)',
+                title: 'Robot Quirúrgico Sistema Da Vinci',
+                search: 'Da Vinci surgical robot components diagram',
+                sensor: 'Investiga su sistema de visión endoscópica 3D de alta definición, los sensores de posición de las manos del cirujano en la consola y los sensores de fuerza.',
+                controller: 'Un procesador filtra el temblor natural de la mano humana y escala los movimientos (un movimiento de 5 cm del médico se convierte en 1 cm dentro del paciente).',
+                actuator: 'Sus 4 brazos robóticos articulados y los instrumentos EndoWrist (micro-pinzas, tijeras y bisturís capaces de girar más que una muñeca humana).'
+            },
+            C: {
+                tag: 'OPCIÓN C',
+                icon: '🚁',
+                iconBg: 'bg-amber-100',
+                env: 'Entorno: Alta montaña, bosques o zonas de catástrofe',
+                title: 'Dron de Rescate (DJI Matrice con cámara térmica)',
+                search: 'DJI Matrice thermal drone sensors diagram',
+                sensor: 'Investiga su cámara termográfica (detecta calor corporal aunque sea de noche), los sensores anticolisión omnidireccionales, el GPS y el barómetro.',
+                controller: 'El controlador de vuelo estabiliza el dron frente a rachas de viento y decide frenar automáticamente si los sensores detectan un árbol o cable delante.',
+                actuator: 'Sus 4 motores brushless con hélices, el estabilizador motorizado de la cámara (gimbal de 3 ejes), el foco LED de búsqueda y el altavoz.'
+            },
+            D: {
+                tag: 'OPCIÓN D',
+                icon: '📦',
+                iconBg: 'bg-purple-100',
+                env: 'Entorno: Centros logísticos y almacenes automatizados',
+                title: 'Robot de Almacén Logístico (Amazon Proteus / Kiva)',
+                search: 'Amazon Proteus warehouse robot sensors',
+                sensor: 'Investiga sus sensores LiDAR láser frontales, las cámaras de visión artificial para leer códigos QR en el suelo y sus sensores de proximidad.',
+                controller: 'Un sistema central asigna rutas y el controlador local recalcula la trayectoria al instante si una persona se cruza en su camino.',
+                actuator: 'Sus ruedas motrices diferenciales (le permiten girar sobre sí mismo), la plataforma elevadora hidráulica/eléctrica para levantar estanterías y su luz LED señalizadora.'
+            }
+        };
+
+        function selectRobot(option) {
+            const r = robotsData[option];
+            // Actualizar estilo de tarjetas
+            ['A', 'B', 'C', 'D'].forEach(key => {
+                const card = document.getElementById('card-robot-' + key);
+                const badge = card.querySelector('span');
+                if (key === option) {
+                    card.classList.remove('border-slate-200', 'bg-white');
+                    card.classList.add('border-blue-600', 'bg-blue-50/40');
+                    badge.classList.remove('bg-slate-200', 'text-slate-800');
+                    badge.classList.add('bg-slate-900', 'text-white');
+                } else {
+                    card.classList.add('border-slate-200', 'bg-white');
+                    card.classList.remove('border-blue-600', 'bg-blue-50/40');
+                    badge.classList.add('bg-slate-200', 'text-slate-800');
+                    badge.classList.remove('bg-slate-900', 'text-white');
+                }
+            });
+
+            // Rellenar dossier
+            document.getElementById('dossier-tag').textContent = r.tag;
+            const iconBox = document.getElementById('dossier-icon');
+            iconBox.textContent = r.icon;
+            iconBox.className = `w-16 h-16 rounded-2xl ${r.iconBg} text-4xl flex items-center justify-center flex-shrink-0`;
+            document.getElementById('dossier-env').textContent = r.env;
+            document.getElementById('dossier-title').textContent = r.title;
+            document.getElementById('dossier-search-term').textContent = r.search;
+            document.getElementById('dossier-hint-sensor').textContent = r.sensor;
+            document.getElementById('dossier-hint-controller').textContent = r.controller;
+            document.getElementById('dossier-hint-actuator').textContent = r.actuator;
+        }
+
+        // 4. Checklist interactiva
+        function updateChecklist() {
+            const checkboxes = document.querySelectorAll('.chk-item');
+            let checked = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) checked++;
+            });
+            const total = checkboxes.length;
+            const pct = Math.round((checked / total) * 100);
+
+            document.getElementById('checklist-counter').textContent = `${checked} / ${total}`;
+            document.getElementById('checklist-bar').style.width = `${pct}%`;
+        }
+
+        // 5. Calculadora interactiva de la rúbrica
+        const scores = [null, null, null, null];
+
+        function selectScore(rowIndex, points, btnElement) {
+            scores[rowIndex] = points;
+
+            // Resetear botones de esa fila
+            document.querySelectorAll(`.row-${rowIndex}`).forEach(cell => {
+                cell.classList.remove('bg-emerald-100', 'border-emerald-600', 'bg-amber-100', 'border-amber-600', 'bg-rose-100', 'border-rose-600', 'font-medium', 'ring-2', 'ring-slate-900/10');
+                cell.classList.add('border-slate-200');
+            });
+
+            // Aplicar color según puntuación elegida
+            btnElement.classList.remove('border-slate-200');
+            if (points === 2.5) {
+                btnElement.classList.add('bg-emerald-100', 'border-emerald-600', 'font-medium', 'ring-2', 'ring-emerald-500/20');
+            } else if (points === 1.75) {
+                btnElement.classList.add('bg-amber-100', 'border-amber-600', 'font-medium', 'ring-2', 'ring-amber-500/20');
+            } else {
+                btnElement.classList.add('bg-rose-100', 'border-rose-600', 'font-medium', 'ring-2', 'ring-rose-500/20');
+            }
+
+            // Calcular suma
+            let sum = 0;
+            let count = 0;
+            scores.forEach(val => {
+                if (val !== null) {
+                    sum += val;
+                    count++;
+                }
+            });
+
+            document.getElementById('total-score').textContent = sum.toFixed(2);
+            const feedback = document.getElementById('rubric-feedback');
+
+            if (count < 4) {
+                feedback.textContent = `Faltan ${4 - count} criterio(s) por marcar`;
+                feedback.className = 'text-xs text-blue-400 font-medium';
+            } else if (sum >= 8.5) {
+                feedback.textContent = '¡Excelente trabajo! Listo para entregar';
+                feedback.className = 'text-xs text-emerald-400 font-bold';
+            } else if (sum >= 6.0) {
+                feedback.textContent = 'Buen trabajo, revisad si podéis mejorar algún punto';
+                feedback.className = 'text-xs text-amber-400 font-bold';
+            } else {
+                feedback.textContent = 'Revisad la checklist antes de entregar';
+                feedback.className = 'text-xs text-rose-400 font-bold';
+            }
+        }
+    </script>
+</body>
+</html>
